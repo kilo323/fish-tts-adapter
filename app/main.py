@@ -102,6 +102,7 @@ async def health():
         "admin": "/admin",
         "endpoints": {
             "/v1/audio/speech": "OpenAI-compatible TTS (POST)",
+            "/v1/audio/voices": "List available voices (GET)",
             "/v1/models": "List available models (GET)",
             "/voices": "List voice mappings (GET)",
         },
@@ -142,6 +143,20 @@ async def list_models():
 @app.get("/voices")
 async def list_voices():
     return {"voices": get_voice_map()}
+
+
+# ---------------------------------------------------------------------------
+# GET /v1/audio/voices
+# ---------------------------------------------------------------------------
+@app.get("/v1/audio/voices")
+async def list_audio_voices():
+    return {
+        "object": "list",
+        "data": [
+            {"id": voice_name, "object": "voice", "reference_id": fish_id}
+            for voice_name, fish_id in get_voice_map().items()
+        ],
+    }
 
 
 # ---------------------------------------------------------------------------

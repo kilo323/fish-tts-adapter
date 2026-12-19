@@ -80,6 +80,25 @@ response.stream_to_file("output.mp3")
 ### List available voices
 
 ```bash
+curl http://localhost:8110/v1/audio/voices
+```
+
+The response uses an OpenAI-style list envelope. Each voice `id` can be passed
+as the `voice` value to `POST /v1/audio/speech`; `reference_id` is its mapped
+Fish Audio voice ID.
+
+```json
+{
+  "object": "list",
+  "data": [
+    {"id": "alloy", "object": "voice", "reference_id": "your-fish-audio-voice-id"}
+  ]
+}
+```
+
+The legacy mapping endpoint remains available:
+
+```bash
 curl http://localhost:8110/voices
 ```
 
