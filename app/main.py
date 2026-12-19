@@ -24,6 +24,10 @@ app = FastAPI(title="Fish Audio OpenAI-Compatible TTS Adapter")
 FISH_API_KEY = os.environ.get("FISH_AUDIO_API_KEY", "")
 FISH_BASE_URL = os.environ.get("FISH_AUDIO_BASE_URL", "https://api.fish.audio")
 DEFAULT_MODEL = os.environ.get("DEFAULT_FISH_MODEL", "s2.1-pro-free")
+# OpenAI-compatible consumers (e.g. speech-to-speech) treat raw pcm/wav as
+# 24 kHz mono; Fish's default rate is higher, which would slow/deepen playback
+# (a female voice would sound male). Pin the rate for headerless formats.
+SAMPLE_RATE = int(os.environ.get("FISH_SAMPLE_RATE", "24000"))
 TIMEOUT = int(os.environ.get("REQUEST_TIMEOUT", "60"))
 def _voice_map_path() -> str:
     return os.environ.get("VOICE_MAP_PATH", "/config/voices.json")
@@ -200,6 +204,8 @@ async def tts_speech(request: Request):
         "chunk_length": 300,
         "latency": "normal",
     }
+    if fish_format in ("pcm", "wav"):
+        fish_body["sample_rate"] = SAMPLE_RATE
     fish_body = {k: v for k, v in fish_body.items() if v is not None}
 
     headers = {
